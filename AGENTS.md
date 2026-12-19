@@ -1039,7 +1039,11 @@ nothing about the extension, and the session no longer collects them.
 The code the sessions share is in `integration/__tests__/extension-helpers.ts`:
 connecting to the app with the error collector, installing the extension,
 connecting and disconnecting the kind cluster, kubectl, and the selectors. Its
-name does not match `*.tests.ts`, so Vitest does not collect it.
+name does not match `*.tests.ts`, so Vitest does not collect it. The Extensions
+page lists the installed extensions in a table up to Freelens 2.1 and as cards
+since 2.2, with other test ids; the helpers take the extension's entry from
+whichever layout the page shows, so that one test runs against every release
+of the matrix.
 `integration/tsconfig.json` compiles the directory with Node and the DOM,
 because the callbacks of `page.evaluate` run in the page, and with the types
 of `@freelensapp/extensions`, which declare `globalThis.FreelensExtensionApi`
