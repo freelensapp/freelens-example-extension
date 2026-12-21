@@ -12,7 +12,7 @@
 This repository is the reference template for building, type-checking,
 testing and releasing an extension for the [Freelens](https://freelens.app)
 application. The
-[Freelens extension documentation](https://github.com/freelensapp/freelens/tree/v2.0.0/docs/extensions)
+[Freelens extension documentation](https://github.com/freelensapp/freelens/tree/v2.2.0/docs/extensions)
 describes the extension API and points here for everything around it. Start a
 new extension from a copy of this repository.
 
@@ -31,8 +31,6 @@ for a custom resource, `Example`, and a setting on the preferences page:
   so it is listed once, under "Examples".
 - **Static helpers on the model.** Per-object logic is a `static` method that
   takes the object, such as `Example.getSuspended(object)`.
-- **An error boundary.** Each page, details panel and menu item renders an
-  error message instead of breaking the view when it throws.
 - **A persisted preference.** The "Example checkbox" setting is kept across
   restarts and shown in the details panel.
 
@@ -60,7 +58,7 @@ claude plugin install freelens@freelens
 
 ## Requirements
 
-- Freelens >= 2.0.0
+- Freelens >= 2.2.0
 - Kubernetes >= 1.24
 
 ## Supported APIs
