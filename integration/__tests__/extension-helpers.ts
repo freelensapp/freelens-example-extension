@@ -461,6 +461,11 @@ interface InstalledEntry {
   openMenu: () => Promise<void>;
 }
 
+/** Escapes the characters of `text` that a regular expression gives a meaning. */
+function escapeRegExp(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 /**
  * Waits until the Extensions page has discovered the extensions, and returns
  * the entry of the extension.
@@ -474,7 +479,13 @@ async function installedEntry(window: Page): Promise<InstalledEntry> {
   // card of the extension matches nothing until it is installed.
   await cards.or(none).first().waitFor(viewTimeout);
 
-  const entry = cards.getByTestId("installed-extension-card").filter({ hasText: extensionName });
+  // The heading shows the package name, or the name of the extension's
+  // marketplace entry with the package name in its `title`.
+  const packageTitle = window
+    .locator("h3")
+    .filter({ hasText: new RegExp(`^${escapeRegExp(extensionName)}$`) })
+    .or(window.getByTitle(extensionName, { exact: true }));
+  const entry = cards.getByTestId("installed-extension-card").filter({ has: packageTitle });
 
   return {
     entry,
