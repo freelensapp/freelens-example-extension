@@ -14,7 +14,7 @@
   ],
   "engines": {
     "node": ">= 24.0.0",
-    "freelens": "^2.0.0"
+    "freelens": "^2.2.0"
   },
   "copyright": "© 2025-2026 Freelens Authors",
   "license": "MIT",
@@ -67,7 +67,7 @@
     "clean:all": "pnpm \"/^clean:(?!all\\$)/\""
   },
   "devDependencies": {
-    "@freelensapp/extensions": "2.1.0",
+    "@freelensapp/extensions": "2.2.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/node": "24.19.5",

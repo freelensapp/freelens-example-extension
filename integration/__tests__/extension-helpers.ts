@@ -447,11 +447,11 @@ async function dismissNotifications(window: Page) {
 }
 
 /**
- * The installed extension on the Extensions page, which Freelens shows in one
- * of two layouts: a table up to 2.1, and cards since 2.2.
+ * The installed extension on the Extensions page, which Freelens shows as a
+ * card.
  */
 interface InstalledEntry {
-  /** The row or card of the extension, whether or not it is installed. */
+  /** The card of the extension, whether or not it is installed. */
   entry: Locator;
   /** Its status reads "Enabled"; "Incompatible" if the host refuses `engines.freelens`. */
   enabled: Locator;
@@ -461,23 +461,20 @@ interface InstalledEntry {
   openMenu: () => Promise<void>;
 }
 
-function tableEntry(window: Page): InstalledEntry {
-  const entry = window.getByTestId("extensions-table").locator("tbody tr", { hasText: extensionName });
+/**
+ * Waits until the Extensions page has discovered the extensions, and returns
+ * the entry of the extension.
+ */
+async function installedEntry(window: Page): Promise<InstalledEntry> {
+  const cards = window.getByTestId("installed-extensions");
+  const none = window.getByText("There are no extensions installed.", { exact: true });
 
-  return {
-    entry,
-    enabled: entry.locator("td").nth(2).getByText("Enabled", { exact: true }),
-    // "development" in the version column, with the directory in its title.
-    inPlace: entry.locator(`[title="Loaded from ${extensionDir}"]`),
-    openMenu: () => entry.locator('[id^="menu-actions-for-installed-extensions-for-"]').click(),
-  };
-}
+  // Once the extensions are discovered, the page shows them, or a notice in
+  // their place when no extension is installed, as in a fresh profile. The
+  // card of the extension matches nothing until it is installed.
+  await cards.or(none).first().waitFor(viewTimeout);
 
-function cardEntry(window: Page): InstalledEntry {
-  const entry = window
-    .getByTestId("installed-extensions")
-    .getByTestId("installed-extension-card")
-    .filter({ hasText: extensionName });
+  const entry = cards.getByTestId("installed-extension-card").filter({ hasText: extensionName });
 
   return {
     entry,
@@ -486,40 +483,6 @@ function cardEntry(window: Page): InstalledEntry {
     // DOM while the details are collapsed.
     inPlace: entry.getByTestId("extension-source").getByText(extensionDir, { exact: true }),
     openMenu: () => entry.getByTestId("icon-for-extension-card-menu").click(),
-  };
-}
-
-/**
- * Waits until the Extensions page has discovered the extensions, and returns
- * the entry of the extension in the layout the page shows.
- */
-async function installedEntry(window: Page): Promise<InstalledEntry> {
-  const table = window.getByTestId("extensions-table");
-  const cards = window.getByTestId("installed-extensions");
-  const none = window.getByText("There are no extensions installed.", { exact: true });
-
-  // Once the extensions are discovered, the page shows them, or a notice in
-  // their place when no extension is installed, as in a fresh profile; the
-  // notice is the same in both layouts.
-  await table.or(cards).or(none).first().waitFor(viewTimeout);
-
-  if (await table.count()) {
-    return tableEntry(window);
-  }
-
-  if (await cards.count()) {
-    return cardEntry(window);
-  }
-
-  // With no extension installed, the layout shows only after the install.
-  // Both locators match nothing until then, so either serves to wait.
-  return {
-    entry: tableEntry(window).entry.or(cardEntry(window).entry),
-    enabled: tableEntry(window).enabled.or(cardEntry(window).enabled),
-    inPlace: tableEntry(window).inPlace.or(cardEntry(window).inPlace),
-    openMenu: async () => {
-      throw new Error("no extension is installed");
-    },
   };
 }
 
@@ -825,8 +788,8 @@ export async function openListPage(frame: Frame): Promise<Locator> {
 
 /**
  * Opens the details of the row's object and returns the value of the details
- * panel's `Api Version` item, after checking that the extension's error
- * boundary rendered no error page in the drawer.
+ * panel's `Api Version` item, after checking that the host's error boundary
+ * rendered no error view in the drawer in place of a panel of the extension.
  */
 export async function openDetails(frame: Frame, row: Locator): Promise<string | null> {
   await row.getByText(testObjectName, { exact: true }).click();
@@ -839,11 +802,11 @@ export async function openDetails(frame: Frame, row: Locator): Promise<string | 
 
   await apiVersion.waitFor(viewTimeout);
 
-  // The class of `ErrorPage`, as CSS modules name it in the bundle.
-  const errorPages = await details.locator('[class*="_errorPage_"]').count();
+  // The error view of the host's boundary, which replaces a panel that threw.
+  const errorViews = await details.locator(".ErrorBoundary").count();
 
-  if (errorPages > 0) {
-    throw new Error(`The details drawer shows ${errorPages} error page(s) of the extension`);
+  if (errorViews > 0) {
+    throw new Error(`The details drawer shows ${errorViews} error view(s) in place of a panel`);
   }
 
   return apiVersion.textContent();
