@@ -91,6 +91,7 @@ jobs:
           if [[ -n ${NPM_TOKEN:-} ]]; then
             NODE_AUTH_TOKEN="${NPM_TOKEN}" pnpm --color=always publish -r \
               --no-git-checks \
+              --provenance \
               --tag ${dist_tag}
           else
             NPM_CONFIG_PROVENANCE=true pnpm --color=always publish -r \
@@ -112,6 +113,7 @@ jobs:
           if [[ -n ${NPM_TOKEN:-} ]]; then
             NODE_AUTH_TOKEN="${NPM_TOKEN}" pnpm --color=always publish -r \
               --no-git-checks \
+              --provenance \
               --tag ${dist_tag}
           else
             NPM_CONFIG_PROVENANCE=true pnpm --color=always publish -r \
@@ -132,6 +134,7 @@ jobs:
           if [[ -n ${NPM_TOKEN:-} ]]; then
             NODE_AUTH_TOKEN="${NPM_TOKEN}" pnpm --color=always publish -r \
               --no-git-checks \
+              --provenance \
               --tag ${dist_tag}
           else
             NPM_CONFIG_PROVENANCE=true pnpm --color=always publish -r \
